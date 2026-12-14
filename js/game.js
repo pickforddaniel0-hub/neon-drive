@@ -130,6 +130,8 @@
     dist: 0, top: 0, near: 0, cells: 0, nextCheck: CHECK_EVERY,
     shake: 0, steer: 0, skyOffset: 0, countdown: 0, auto: true, t: 0, braking: false,
   };
+  // render layers (all on in the game; the dev video switches them on one by one)
+  const VIS = { bg: true, neon: true, sprites: true, cars: true, fx: true };
   const keys = { left: false, right: false, up: false, down: false, nitro: false };
   let particles = [];
 
@@ -391,6 +393,13 @@
 
   function drawSegment(seg, n) {
     const p1 = seg.p1.screen, p2 = seg.p2.screen, fog = fogAmount(n);
+    if (!VIS.neon) {   // plain "first version" of the road
+      ctx.fillStyle = seg.dark ? '#2f8a3a' : '#3a9a44'; ctx.fillRect(0, p2.y, W, p1.y - p2.y + 1);
+      quad(p1.x, p1.y, p1.w * 1.12, p2.x, p2.y, p2.w * 1.12, seg.dark ? '#d33' : '#eee');
+      quad(p1.x, p1.y, p1.w, p2.x, p2.y, p2.w, seg.dark ? '#5a5a5a' : '#646464');
+      if (seg.dark) for (const lx of [-1 / 3, 1 / 3]) quad(p1.x + lx * 2 * p1.w, p1.y, p1.w / 40, p2.x + lx * 2 * p2.w, p2.y, p2.w / 40, '#fff');
+      return;
+    }
     // ground band
     ctx.fillStyle = seg.dark ? '#090214' : '#0c031b';
     ctx.fillRect(0, p2.y, W, p1.y - p2.y + 1);
@@ -549,7 +558,7 @@
     ctx.save();
     ctx.beginPath(); ctx.rect(0, 0, W, seg.clip); ctx.clip();
     ctx.globalAlpha = 1 - fog * 0.85;
-    for (const s of seg.sprites) {
+    if (VIS.sprites) for (const s of seg.sprites) {
       const x = p.x + s.offset * p.w;
       if (s.type === 'palm') drawPalm(x, p.y, 1900 * unit, s.flip);
       else if (s.type === 'pole') drawPole(x, p.y, 1500 * unit);
@@ -557,8 +566,8 @@
       else if (s.type === 'crystal') drawCrystal(x, p.y, 900 * s.h * unit);
       else if (s.type === 'gate') drawGate(seg);
     }
-    for (const it of seg.items) if (!it.taken) drawOrb(p.x + it.offset * p.w, p.y, 110 * unit);
-    for (const car of seg.cars) {
+    if (VIS.sprites) for (const it of seg.items) if (!it.taken) drawOrb(p.x + it.offset * p.w, p.y, 110 * unit);
+    if (VIS.cars) for (const car of seg.cars) {
       // place the car between p1 and p2 by its exact z for smooth motion
       const pct = (wrap(car.z, trackLength) % SEG) / SEG;
       const sx = lerp(seg.p1.screen.x, seg.p2.screen.x, pct), sy = lerp(seg.p1.screen.y, seg.p2.screen.y, pct), sw = lerp(seg.p1.screen.w, seg.p2.screen.w, pct);
@@ -594,7 +603,7 @@
 
     // horizon height follows the hill slope a little
     const horizon = H / 2 - (lerp(base.p1.world.y, base.p2.world.y, basePct) - playerY) * 0 + H * 0.02;
-    drawBackground(horizon);
+    if (VIS.bg) drawBackground(horizon); else { ctx.fillStyle = VIS.neon ? '#05010d' : '#6ec6ff'; ctx.fillRect(0, 0, W, horizon); }
     ctx.fillStyle = '#0c031b'; ctx.fillRect(0, horizon, W, H - horizon);
 
     let maxy = H, x = 0, dx = -(base.curve * basePct);
@@ -619,16 +628,16 @@
       if (seg.p1.camera.z > camDepth) drawSprites(seg, n);
     }
 
-    drawSpeedLines(S.speed / MAX_SPEED);
+    if (VIS.fx) drawSpeedLines(S.speed / MAX_SPEED);
 
     // player car (bounces a bit with speed and on rough ground)
     const pct = S.speed / MAX_SPEED;
     const bounce = (Math.random() - 0.5) * pct * (Math.abs(S.playerX) > 1 ? 10 : 2.5) * (W / 1920);
-    drawCar(W / 2, H * 0.965 + bounce, W * 0.26, '#7a2bff', true);
+    if (VIS.cars) drawCar(W / 2, H * 0.965 + bounce, W * 0.26, '#7a2bff', true);
 
     // particles
     ctx.globalCompositeOperation = 'lighter';
-    for (const p of particles) {
+    if (VIS.fx) for (const p of particles) {
       ctx.globalAlpha = Math.max(0, p.life / p.max);
       ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
     }
@@ -727,6 +736,6 @@
   // hooks for recording the YouTube video
   window.__drive = {
     get S() { return S; }, start: startRace, setAuto(v) { S.auto = v; window.__driveAuto = v; },
-    keys, get cars() { return cars; }, segCount: () => segments.length,
+    keys, VIS, get cars() { return cars; }, segCount: () => segments.length,
   };
 })();
