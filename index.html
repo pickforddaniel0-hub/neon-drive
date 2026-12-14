@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+<title>Neon Drive: a synthwave racer in pure JavaScript</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Outfit:wght@500;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="vignette"></div>
+  <div id="scan"></div>
+  <div id="flash"></div>
+
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="stat"><span class="lbl">TIME</span><span id="hTime" class="val big">40</span></div>
+      <div class="stat center"><span class="lbl">SCORE</span><span id="hScore" class="val">0</span><span id="hCombo" class="combo"></span></div>
+      <div class="stat right"><span class="lbl">BEST</span><span id="hBest" class="val">0</span></div>
+    </div>
+    <div class="hud-bottom">
+      <div class="speedo">
+        <span id="hSpeed" class="kmh">0</span><span class="unit">KM/H</span>
+        <div class="bar"><i id="hSpeedBar"></i></div>
+      </div>
+      <div class="nitro">
+        <span class="lbl">NITRO <b>SHIFT</b></span>
+        <div class="nbar"><i id="hNitro"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="fx"></div>
+  <div id="center"></div>
+
+  <div id="title" class="screen">
+    <div class="logo"><span class="l1">NEON</span><span class="l2">DRIVE</span></div>
+    <p class="tag">a synthwave racer in pure JavaScript · no engine · no libraries</p>
+    <button id="btnStart" class="cta">PRESS ENTER TO RACE</button>
+    <div class="keys">
+      <span><kbd>←</kbd><kbd>→</kbd> steer</span>
+      <span><kbd>↑</kbd> gas</span>
+      <span><kbd>↓</kbd> brake</span>
+      <span><kbd>SHIFT</kbd> nitro</span>
+      <span><kbd>M</kbd> music</span>
+    </div>
+  </div>
+
+  <div id="over" class="screen hidden">
+    <h2>TIME UP</h2>
+    <div class="results">
+      <div><span>DISTANCE</span><b id="rDist">0</b></div>
+      <div><span>TOP SPEED</span><b id="rTop">0</b></div>
+      <div><span>NEAR MISSES</span><b id="rNear">0</b></div>
+      <div><span>CELLS</span><b id="rCells">0</b></div>
+    </div>
+    <div class="final"><span>SCORE</span><b id="rScore">0</b><em id="rNew">NEW BEST!</em></div>
+    <button id="btnAgain" class="cta">ENTER TO RACE AGAIN</button>
+  </div>
+
+  <button id="touchNitro" class="hidden">NITRO</button>
+
+  <script src="js/audio.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
